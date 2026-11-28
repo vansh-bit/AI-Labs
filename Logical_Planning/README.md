@@ -1,22 +1,15 @@
-# Logical Reasoning for Planning
+# Logical Planning Lab
 
-## Overview
-This directory contains the complete laboratory submission for **Logical Reasoning for Planning**, demonstrating how formal propositional logic and state-space search (BFS) combine to solve automated planning problems, complemented by Prolog-based independent plan verification.
+Implementation, interactive notebook, Prolog knowledge base, and report for **Logical Reasoning for Planning** (`logic_lab_ex.pdf`).
 
-## Contents
+### Files
 - [`logic_lab_ex.pdf`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logic_lab_ex.pdf): Laboratory specification document.
-- [`logical_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logical_planner.py): Standalone Python implementation featuring:
-  - STRIPS-style `Action` schemas with positive/negative preconditions and add/delete effects.
-  - Action applicability theorem prover ($S \models \text{Preconditions}(a)$).
-  - Breadth-First Search (BFS) state-space planning engine.
-  - Systematic test oracles: Test A (solvable), Test B (impossible), Test C (irrelevant actions).
-  - Embedded Prolog-style Horn clause resolution engine.
-- [`planner.pl`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/planner.pl): Declarative Prolog knowledge base for external SWI-Prolog engines.
-- [`logical_planning_notebook.ipynb`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logical_planning_notebook.ipynb): Interactive Jupyter notebook reproducing all tasks and test cases.
-- [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/SUBMISSION_REPORT.md): Comprehensive academic report answering Tasks 0–5, Reflection Questions 1–7, and Prolog extension Questions.
+- [`logic_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logic_planner.py): STRIPS action representation and BFS planner (Tests A–C).
+- [`planner.pl`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/planner.pl): Declarative Prolog knowledge base for action schemas and states.
+- [`logic_planner_notebook.ipynb`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logic_planner_notebook.ipynb): Interactive Jupyter Notebook version.
+- [`Logic_Lab_Report.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/Logic_Lab_Report.md): Complete submission report and reflection answers.
 
-## Quick Execution
-Run all planning tests and Prolog verifications directly from terminal:
+### Quick Start
 ```bash
-python3 Logical_Planning/logical_planner.py
+python3 Logical_Planning/logic_planner.py
 ```
