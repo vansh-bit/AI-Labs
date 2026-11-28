@@ -125,7 +125,7 @@ Request: Provide only the ordered sequence of permitted actions.
 | :--- | :--- | :--- | :--- | :---: | :--- | :---: |
 | **Test A** | Warehouse | $I=\{\text{At}(R,A), \text{At}(P,A)\}$ | $\text{At}(P,C)$ | **Yes** | `['PickUp(Package, A)', 'Move(A, B)', 'Move(B, C)', 'Drop(Package, C)']` | **Pass** |
 | **Test B** | Warehouse | `PickUp` removed | $\text{At}(P,C)$ | **No** | `No plan found` | **Pass** |
-| **Test C** | Warehouse | Redundant moves possible | $\text{At}(P,C)$ | **Yes** | Picks up package and reaches `At(Package, C)` in 4 steps | **Pass** |
+| **Test C** | Warehouse | Redundant moves possible | $\text{At}(P,C)$ | **Yes** | Picks up package and reaches `At(Package, C)` in 4 steps; robot-only `Move(A,B)->Move(B,C)` rejected (`Goal Not Reached`, missing `['At(Package, C)']`) | **Pass** |
 | **Task 6(b)** | Locked Door | $I=\{\text{At}(A), \text{KeyAt}(A)\}$ | $\text{At}(C)$ | **Yes** | `['PickKey', 'Move(A, B)', 'Unlock', 'Move(B, C)']` | **Pass** |
 | **Task 6(c)** | Locked Door | `PickKey` removed | $\text{At}(C)$ | **No** | `No plan found` | **Pass** |
 | **Task 6(d)** | Locked Door | `['Move(A, B)', 'Unlock', 'Move(B, C)']` | $\text{At}(C)$ | **No** | First invalid: `Unlock` (missing `['HasKey']`) | **Pass** |
@@ -164,7 +164,8 @@ Without `PickKey`, only $\{\text{At}(A), \text{KeyAt}(A)\}$ and $\{\text{At}(B),
 
 ### 8.3 Task 7: LLM Plan Validation & Revision
 1. **Initial Proposal:** `['Move(A, B)', 'Unlock', 'Move(B, C)']` $\to$ **Invalid** (`Unlock` requires `['HasKey']`).
-2. **Revised Proposal (after validator feedback):** `['PickKey', 'Move(A, B)', 'Unlock', 'Move(B, C)']` $\to$ **Valid**, matching the optimal 4-step BFS plan.
+2. **Suboptimal Detour Check:** `['PickKey', 'Move(A, B)', 'Unlock', 'Move(B, A)', 'Move(A, B)', 'Move(B, C)']` $\to$ **Valid**, length `6` (not optimal vs. BFS length `4`).
+3. **Revised Proposal (after validator feedback):** `['PickKey', 'Move(A, B)', 'Unlock', 'Move(B, C)']` $\to$ **Valid**, matching the optimal 4-step BFS plan.
 
 ---
 
