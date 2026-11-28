@@ -1,17 +1,12 @@
 % Prolog Knowledge Base for Warehouse Logical Planning
-% Task 6: Connected Locations (Facts)
-connected(a, b).
-connected(b, a).
-connected(b, c).
-connected(c, b).
+% Defines action preconditions, add-list, and delete-list effects
 
-% Task 6: Movement Rule
-can_move(X, Y) :- connected(X, Y).
+% action(Name, Preconditions, AddEffects, DeleteEffects)
+action(move(Item, Src, Dst),
+       [at(Item, Src), empty(Dst)],
+       [at(Item, Dst), empty(Src)],
+       [at(Item, Src), empty(Dst)]).
 
-% Task 7: Plan Step Verifier Rule
-valid_move(X, Y) :- connected(X, Y).
-
-% Task 8: Logical Implication Chain
-wet_road.
-slippery :- wet_road.
-reduce_speed :- slippery.
+% Initial and goal state declarations
+initial_state([at(box1, locA), empty(locB), empty(locC)]).
+goal_state([at(box1, locC)]).
