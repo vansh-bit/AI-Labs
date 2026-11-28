@@ -17,7 +17,7 @@ Features:
      - Test A: Solvable Warehouse Delivery Problem (A -> B -> C)
      - Test B: Impossible Problem (Unsolvable due to missing PickUp action)
      - Test C: Irrelevant Actions (Distinguishes robot arrival from package arrival)
-  7. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator)
+  7. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator, Section 8)
 
 Design: 100% self-contained in pure Python standard library.
 """
@@ -355,7 +355,7 @@ def run_planning_tests():
 class PrologVerifier:
     """
     Embedded pure Python Prolog-style Horn Clause Resolution Engine.
-    Executes facts, rules, and backward-chaining queries for Tasks 6, 7, 8.
+    Executes facts, rules, and backward-chaining queries for Section 8 (Tasks 8, 9, 10).
     """
     def __init__(self):
         self.facts: Set[Tuple[str, ...]] = set()
@@ -402,49 +402,50 @@ class PrologVerifier:
 
 def run_prolog_verification():
     print("\n" + "=" * 70)
-    print("TASK 6 & 7 & 8: PROLOG AS A LOGICAL PLAN VERIFIER")
+    print("SECTION 8 (TASKS 8, 9, 10): PROLOG AS A LOGICAL PLAN VERIFIER")
     print("=" * 70)
 
-    # Generate planner.pl file
+    # Generate planner.pl file in the same directory as this script
     pl_content = """% Prolog Knowledge Base for Warehouse Logical Planning
-% Task 6: Connected Locations (Facts)
+% Task 8: Connected Locations (Facts)
 connected(a, b).
 connected(b, a).
 connected(b, c).
 connected(c, b).
 
-% Task 6: Movement Rule
+% Task 8: Movement Rule
 can_move(X, Y) :- connected(X, Y).
 
-% Task 7: Plan Step Verifier Rule
+% Task 9: Plan Step Verifier Rule
 valid_move(X, Y) :- connected(X, Y).
 
-% Task 8: Logical Implication Chain
+% Task 10: Logical Implication Chain
 wet_road.
 slippery :- wet_road.
 reduce_speed :- slippery.
 """
-    with open("Logical_Planning/planner.pl", "w") as f:
+    pl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner.pl")
+    with open(pl_path, "w") as f:
         f.write(pl_content)
-    print("[INFO] Generated 'Logical_Planning/planner.pl' for external SWI-Prolog engines.")
+    print(f"[INFO] Generated '{pl_path}' for external SWI-Prolog engines.")
 
     # Execute inside embedded Prolog engine
     engine = PrologVerifier()
 
-    # Add Task 6 & 7 facts & rules
+    # Add Task 8 & 9 facts & rules
     for u, v in [("a", "b"), ("b", "a"), ("b", "c"), ("c", "b")]:
         engine.add_fact("connected", u, v)
 
     engine.add_rule(("can_move", "X", "Y"), [("connected", "X", "Y")])
     engine.add_rule(("valid_move", "X", "Y"), [("connected", "X", "Y")])
 
-    print("\n--- Task 6: Queries on can_move ---")
+    print("\n--- Task 8: Queries on can_move ---")
     q1 = engine.query("can_move", "a", "b")
     q2 = engine.query("can_move", "a", "c")
     print(f"Query ?- can_move(a, b). -> {q1} (Expected: True)")
     print(f"Query ?- can_move(a, c). -> {q2} (Expected: False - no direct edge)")
 
-    print("\n--- Task 7: Independent Plan Verification ---")
+    print("\n--- Task 9: Independent Plan Verification ---")
     plan_steps = [("a", "b"), ("b", "c")]
     invalid_candidate = ("a", "c")
 
@@ -452,7 +453,7 @@ reduce_speed :- slippery.
     print(f"Step 2: ?- valid_move(b, c). -> {engine.query('valid_move', 'b', 'c')} [VALID]")
     print(f"Proposed invalid direct jump: ?- valid_move(a, c). -> {engine.query('valid_move', 'a', 'c')} [REJECTED]")
 
-    print("\n--- Task 8: Forward/Backward Implication Chain ---")
+    print("\n--- Task 10: Forward/Backward Implication Chain ---")
     engine.add_fact("wet_road")
     engine.add_rule(("slippery",), [("wet_road",)])
     engine.add_rule(("reduce_speed",), [("slippery",)])
