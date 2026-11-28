@@ -53,14 +53,23 @@ AI Labs/
 │   ├── SUBMISSION_REPORT.md                    # Complete lab submission report
 │   └── README.md                               # Folder instructions and quick-start
 │
-└── Reinforcement_Learning/                     # Reinforcement Learning and Deep RL
-    ├── RL_lab_2026.pdf                         # Lab specification document
-    ├── q_learning_warehouse.py                 # Part I: MDP env, tests, & tabular Q-learning
-    ├── dqn_warehouse.py                        # Part II: Single-robot PyTorch DQN & loss tests
-    ├── two_robot_dqn.py                        # Part III: Two-robot joint DQN & Task 8 eval
-    ├── rl_notebook.ipynb                       # Interactive Jupyter notebook
+├── Reinforcement_Learning/                     # Reinforcement Learning and Deep RL
+│   ├── RL_lab_2026.pdf                         # Lab specification document
+│   ├── q_learning_warehouse.py                 # Part I: MDP env, tests, & tabular Q-learning
+│   ├── dqn_warehouse.py                        # Part II: Single-robot PyTorch DQN & loss tests
+│   ├── two_robot_dqn.py                        # Part III: Two-robot joint DQN & Task 8 eval
+│   ├── rl_notebook.ipynb                       # Interactive Jupyter notebook
+│   ├── SUBMISSION_REPORT.md                    # Complete lab submission report
+│   ├── plots/                                  # Generated training & trajectory figures
+│   └── README.md                               # Folder instructions and quick-start
+│
+└── lab7_planning/                              # Logical Reasoning for Planning (Revised)
+    ├── planning_lab_revised.pdf                # Revised lab specification document
+    ├── logical_planner.py                      # STRIPS planning agent + validator + Prolog verifier
+    ├── locked_door_planner.py                  # Section 4 Locked-Door domain (Tasks 6 & 7)
+    ├── planner.pl                              # Declarative Prolog knowledge base
+    ├── logical_planning_notebook.ipynb         # Interactive Jupyter notebook
     ├── SUBMISSION_REPORT.md                    # Complete lab submission report
-    ├── plots/                                  # Generated training & trajectory figures
     └── README.md                               # Folder instructions and quick-start
 ```
 
@@ -76,6 +85,7 @@ AI Labs/
 | **[`Bayesian_Networks`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks)** | Bayesian Networks & Autoregressive LMs | Chain-rule factorisation, 1st & 2nd order Markov models, exact CPTs, invariant test oracles, greedy vs sampling | [`autoregressive_bn.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks/autoregressive_bn.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks/SUBMISSION_REPORT.md) |
 | **[`Logical_Planning`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning)** | Logical Reasoning for Planning | Propositional logic, action preconditions & effects, BFS state-space search, Prolog independent plan verification | [`logical_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logical_planner.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/SUBMISSION_REPORT.md) |
 | **[`Reinforcement_Learning`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning)** | Reinforcement Learning and Deep RL | Warehouse MDP, tabular Q-learning, PyTorch DQN (replay buffer, target network), two-robot joint collision avoidance | [`q_learning_warehouse.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/q_learning_warehouse.py), [`dqn_warehouse.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/dqn_warehouse.py), [`two_robot_dqn.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/two_robot_dqn.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/SUBMISSION_REPORT.md) |
+| **[`lab7_planning`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning)** | Logical Reasoning for Planning (Revised) | Propositional logic, preconditions & effects, BFS search, locked-door domain, plan validator, Prolog verification | [`logical_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/logical_planner.py), [`locked_door_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/locked_door_planner.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/SUBMISSION_REPORT.md) |
 
 ---
 
@@ -91,4 +101,6 @@ python3 Logical_Planning/logical_planner.py
 python3 Reinforcement_Learning/q_learning_warehouse.py
 python3 Reinforcement_Learning/dqn_warehouse.py
 python3 Reinforcement_Learning/two_robot_dqn.py
+python3 lab7_planning/logical_planner.py
+python3 lab7_planning/locked_door_planner.py
 ```
