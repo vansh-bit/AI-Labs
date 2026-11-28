@@ -47,10 +47,10 @@ AI Labs/
 │
 ├── Logical_Planning/                           # Logical Reasoning for Planning
 │   ├── logic_lab_ex.pdf                        # Lab specification document
-│   ├── logical_planner.py                      # STRIPS planning agent + BFS + Prolog verifier
+│   ├── logic_planner.py                        # STRIPS planning agent + BFS
 │   ├── planner.pl                              # Declarative Prolog knowledge base
-│   ├── logical_planning_notebook.ipynb         # Interactive Jupyter notebook
-│   ├── SUBMISSION_REPORT.md                    # Complete lab submission report
+│   ├── logic_planner_notebook.ipynb            # Interactive Jupyter notebook
+│   ├── Logic_Lab_Report.md                     # Complete lab submission report
 │   └── README.md                               # Folder instructions and quick-start
 │
 ├── Reinforcement_Learning/                     # Reinforcement Learning and Deep RL
@@ -63,13 +63,12 @@ AI Labs/
 │   ├── plots/                                  # Generated training & trajectory figures
 │   └── README.md                               # Folder instructions and quick-start
 │
-└── lab7_planning/                              # Logical Reasoning for Planning (Revised)
-    ├── planning_lab_revised.pdf                # Revised lab specification document
-    ├── logical_planner.py                      # STRIPS planning agent + validator + Prolog verifier
-    ├── locked_door_planner.py                  # Section 4 Locked-Door domain (Tasks 6 & 7)
+└── lab7_planning/                              # Logical Reasoning for Planning (Extended)
+    ├── logic_planning_extended.pdf             # Extended lab specification document
+    ├── planning_agent.py                       # Multi-domain STRIPS + BFS + plan validator
     ├── planner.pl                              # Declarative Prolog knowledge base
-    ├── logical_planning_notebook.ipynb         # Interactive Jupyter notebook
-    ├── SUBMISSION_REPORT.md                    # Complete lab submission report
+    ├── planning_notebook.ipynb                 # Interactive Jupyter notebook
+    ├── Planning_Lab_Report.md                  # Complete lab submission report
     └── README.md                               # Folder instructions and quick-start
 ```
 
@@ -83,9 +82,9 @@ AI Labs/
 | **[`Search_and_AStar`](file:///Users/vanshsharma/Documents/AI%20Labs/Search_and_AStar)** | Search and A* | $A^*$ search, Manhattan vs. Euclidean vs. zero vs. $2\times$ Manhattan, BFS comparison, test oracles | [`search_agent.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Search_and_AStar/search_agent.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Search_and_AStar/SUBMISSION_REPORT.md) |
 | **[`Neural_Models`](file:///Users/vanshsharma/Documents/AI%20Labs/Neural_Models)** | Neural Models: Depth, Activations, Losses | Linear non-separability of XOR, backpropagation, weight symmetry breaking, activations (Sigmoid, Tanh, ReLU), 3-class softmax | [`neural_models.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Neural_Models/neural_models.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Neural_Models/SUBMISSION_REPORT.md) |
 | **[`Bayesian_Networks`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks)** | Bayesian Networks & Autoregressive LMs | Chain-rule factorisation, 1st & 2nd order Markov models, exact CPTs, invariant test oracles, greedy vs sampling | [`autoregressive_bn.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks/autoregressive_bn.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Bayesian_Networks/SUBMISSION_REPORT.md) |
-| **[`Logical_Planning`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning)** | Logical Reasoning for Planning | Propositional logic, action preconditions & effects, BFS state-space search, Prolog independent plan verification | [`logical_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logical_planner.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/SUBMISSION_REPORT.md) |
+| **[`Logical_Planning`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning)** | Logical Reasoning for Planning | Propositional logic, action preconditions & effects, BFS state-space search | [`logic_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/logic_planner.py), [`Logic_Lab_Report.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_Planning/Logic_Lab_Report.md) |
 | **[`Reinforcement_Learning`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning)** | Reinforcement Learning and Deep RL | Warehouse MDP, tabular Q-learning, PyTorch DQN (replay buffer, target network), two-robot joint collision avoidance | [`q_learning_warehouse.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/q_learning_warehouse.py), [`dqn_warehouse.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/dqn_warehouse.py), [`two_robot_dqn.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/two_robot_dqn.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/Reinforcement_Learning/SUBMISSION_REPORT.md) |
-| **[`lab7_planning`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning)** | Logical Reasoning for Planning (Revised) | Propositional logic, preconditions & effects, BFS search, locked-door domain, plan validator, Prolog verification | [`logical_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/logical_planner.py), [`locked_door_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/locked_door_planner.py), [`SUBMISSION_REPORT.md`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/SUBMISSION_REPORT.md) |
+| **[`lab7_planning`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning)** | Logical Reasoning for Planning (Extended) | Propositional logic, preconditions & effects, BFS search, locked-door domain, plan validator, Prolog KB | [`planning_agent.py`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/planning_agent.py), [`Planning_Lab_Report.md`](file:///Users/vanshsharma/Documents/AI%20Labs/lab7_planning/Planning_Lab_Report.md) |
 
 ---
 
@@ -97,10 +96,9 @@ python3 Agents/warehouse_agent.py
 python3 Search_and_AStar/search_agent.py
 python3 Neural_Models/neural_models.py
 python3 Bayesian_Networks/autoregressive_bn.py
-python3 Logical_Planning/logical_planner.py
+python3 Logical_Planning/logic_planner.py
 python3 Reinforcement_Learning/q_learning_warehouse.py
 python3 Reinforcement_Learning/dqn_warehouse.py
 python3 Reinforcement_Learning/two_robot_dqn.py
-python3 lab7_planning/logical_planner.py
-python3 lab7_planning/locked_door_planner.py
+python3 lab7_planning/planning_agent.py
 ```
