@@ -2,7 +2,7 @@
 """
 Artificial Intelligence Laboratory: Logical Planning
 Course: CS F407 - Artificial Intelligence
-Reference: logic_lab_ex.pdf
+Reference: planning_lab_revised.pdf
 
 Central Formula:
     Logic (Action Applicability & State Progression) + Search (BFS Planning) = Planning
@@ -12,15 +12,17 @@ Features:
   2. STRIPS-style Action Schemas (Positive/Negative Preconditions & Effects)
   3. Action Applicability Theorem Prover: S |= Preconditions(a)
   4. Breadth-First Search (BFS) Planning Engine (guarantees shortest plan)
-  5. Systematic Test Suites:
+  5. Reusable Plan Validator (checks preconditions & goal entailment step-by-step)
+  6. Systematic Test Suites:
      - Test A: Solvable Warehouse Delivery Problem (A -> B -> C)
      - Test B: Impossible Problem (Unsolvable due to missing PickUp action)
      - Test C: Irrelevant Actions (Distinguishes robot arrival from package arrival)
-  6. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator)
+  7. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator)
 
 Design: 100% self-contained in pure Python standard library.
 """
 
+import os
 from collections import deque, defaultdict
 from typing import List, Set, Dict, Tuple, Optional, Any
 
@@ -142,6 +144,66 @@ class PlanningProblem:
         }
 
 
+def validate_plan(
+    initial_state: Set[str],
+    actions: List[Action],
+    goal: Set[str],
+    plan_names: List[str],
+) -> Dict[str, Any]:
+    """
+    Independently validate a candidate plan step-by-step against formal action preconditions
+    and goal entailment. Reports the first invalid action and its unsatisfied preconditions.
+    """
+    action_map = {a.name: a for a in actions}
+    current_state = set(initial_state)
+    states = [set(current_state)]
+
+    for step_idx, act_name in enumerate(plan_names, 1):
+        if act_name not in action_map:
+            return {
+                "valid": False,
+                "goal_reached": False,
+                "step_failed": step_idx,
+                "failed_action": act_name,
+                "missing_pos_preconds": set(),
+                "violated_neg_preconds": set(),
+                "states": states,
+                "reason": f"Unknown action '{act_name}' at step {step_idx}.",
+            }
+        action = action_map[act_name]
+        missing_pos = action.pos_preconds - current_state
+        violated_neg = action.neg_preconds & current_state
+        if missing_pos or violated_neg:
+            return {
+                "valid": False,
+                "goal_reached": False,
+                "step_failed": step_idx,
+                "failed_action": act_name,
+                "missing_pos_preconds": missing_pos,
+                "violated_neg_preconds": violated_neg,
+                "states": states,
+                "reason": (
+                    f"Step {step_idx} action '{act_name}' invalid: "
+                    f"unsatisfied preconditions {sorted(missing_pos)}"
+                    + (f", violated negative preconditions {sorted(violated_neg)}" if violated_neg else "")
+                ),
+            }
+        current_state = action.apply(current_state)
+        states.append(set(current_state))
+
+    goal_reached = goal.issubset(current_state)
+    return {
+        "valid": goal_reached,
+        "goal_reached": goal_reached,
+        "step_failed": None,
+        "failed_action": None,
+        "missing_pos_preconds": set(),
+        "violated_neg_preconds": set(),
+        "states": states,
+        "reason": "Plan is valid and achieves the goal." if goal_reached else "All steps applicable, but goal not reached.",
+    }
+
+
 # ============================================================================
 # Section 3: Warehouse Robot Environment Factory
 # ============================================================================
@@ -233,13 +295,9 @@ def run_planning_tests():
     for idx, st in enumerate(result_A['states']):
         print(f"  S_{idx}: {sorted(list(st))}")
 
-    # Validate Plan Validity Oracle
-    test_state = set(initial_A)
-    for act_name in result_A['plan']:
-        action_obj = next(a for a in actions_A if a.name == act_name)
-        assert action_obj.is_applicable(test_state), f"Plan step {act_name} invalid in {test_state}"
-        test_state = action_obj.apply(test_state)
-    assert problem_A.is_goal_satisfied(test_state), "Goal not satisfied at end of plan"
+    # Validate Plan Validity Oracle via independent validate_plan checker
+    val_A = validate_plan(initial_A, actions_A, goal_A, result_A["plan"])
+    assert val_A["valid"], val_A["reason"]
     print("\n[PASS] Test A Plan Validity Oracle: Every action precondition was strictly satisfied.")
 
     # ------------------------------------------------------------------------
@@ -266,16 +324,27 @@ def run_planning_tests():
     print("TEST C: IRRELEVANT ACTIONS (Robot Movements Without Package)")
     print("-" * 70)
     actions_C = create_warehouse_actions(allow_pickup=True, include_irrelevant=True)
-    # Problem where robot starts at A, moves to C, but package must reach C
     problem_C = PlanningProblem(initial_A, actions_C, goal_A)
     result_C = problem_C.solve_bfs()
 
     final_state_C = result_C['states'][-1]
     print(f"Initial State : {sorted(list(initial_A))}")
     print(f"Goal State    : {sorted(list(goal_A))}")
-    print(f"Plan Found?   : {result_C['success']}")
+    print(f"Plan Found?   : {result_C['success']} (Plan: {result_C['plan']})")
     print(f"Final State   : {sorted(list(final_state_C))}")
     assert "At(Package, C)" in final_state_C, "Package did not reach C"
+
+    # Also verify that if robot moves to C without PickUp, At(Robot, C) is NOT confused with At(Package, C)
+    actions_C_move_only = create_warehouse_actions(allow_pickup=False, include_irrelevant=True)
+    result_C_move_only = PlanningProblem(initial_A, actions_C_move_only, goal_A).solve_bfs()
+    val_robot_only = validate_plan(
+        initial_A, actions_C_move_only, goal_A, ["Move(A, B)", "Move(B, C)"]
+    )
+    assert not result_C_move_only["success"] and not val_robot_only["goal_reached"]
+    print(
+        f"Robot-only Move(A, B)->Move(B, C) goal check: goal_reached={val_robot_only['goal_reached']}, "
+        f"BFS success={result_C_move_only['success']}"
+    )
     print("[PASS] Test C Oracle: Planner correctly verified At(Package, C), not merely At(Robot, C).")
 
 
