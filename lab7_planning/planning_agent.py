@@ -204,11 +204,13 @@ def run_all_tests() -> None:
     print("\n[Test A: Solvable Problem]")
     prob_a = PlanningProblem(init_wh, goal_wh, actions_wh)
     plan_a, states_a = bfs_planner(prob_a)
+    assert plan_a == ["PickUp(Package, A)", "Move(A, B)", "Move(B, C)", "Drop(Package, C)"]
     print(f"Plan Found: {plan_a}")
     print(f"Plan Length: {len(plan_a)} steps")
     for idx, st in enumerate(states_a):
         print(f"  S{idx}: {sorted(st)}")
     valid, _, _, _ = validate_plan(init_wh, goal_wh, actions_map_wh, plan_a)
+    assert valid, "Test A plan failed independent validation"
     print(f"Plan Validity Check: {valid}")
 
     # Test B: Impossible Problem (PickUp removed)
@@ -216,13 +218,18 @@ def run_all_tests() -> None:
     no_pickup = [op for op in actions_wh if not op.name.startswith("PickUp")]
     prob_b = PlanningProblem(init_wh, goal_wh, no_pickup)
     plan_b, _ = bfs_planner(prob_b)
+    assert plan_b is None, "Test B should have no valid plan"
     print(f"Result: {plan_b if plan_b is not None else 'No plan found'}")
 
     # Test C: Irrelevant Actions Check
     print("\n[Test C: Irrelevant Actions Check]")
     plan_c, _ = bfs_planner(prob_a)
     assert plan_c is not None and plan_c[0].startswith("PickUp"), "Goal requires package delivery"
-    print("Result: Planner correctly reached At(Package, C) without detours.")
+    robot_only_ok, fail_c, missing_c, _ = validate_plan(
+        init_wh, goal_wh, actions_map_wh, ["Move(A, B)", "Move(B, C)"]
+    )
+    assert (not robot_only_ok) and fail_c == "Goal Not Reached" and missing_c == {"At(Package, C)"}
+    print("Result: Planner reached At(Package, C); robot-only Move(A,B)->Move(B,C) rejected for missing At(Package, C).")
 
     print("\n" + "=" * 70)
     print("PART 2: DOMAIN 2 (LOCKED-DOOR NAVIGATION) TESTS")
@@ -235,6 +242,7 @@ def run_all_tests() -> None:
     print("\n[Task 6(b): BFS Planner Execution on Locked-Door Domain]")
     prob_ld = PlanningProblem(init_ld, goal_ld, actions_ld)
     plan_ld, states_ld = bfs_planner(prob_ld)
+    assert plan_ld == ["PickKey", "Move(A, B)", "Unlock", "Move(B, C)"]
     print(f"Plan Found: {plan_ld}")
     print(f"Plan Length: {len(plan_ld)} steps")
     for idx, st in enumerate(states_ld):
@@ -246,12 +254,14 @@ def run_all_tests() -> None:
     no_key_actions = [op for op in actions_ld if op.name != "PickKey"]
     prob_no_key = PlanningProblem(init_ld, goal_ld, no_key_actions)
     plan_no_key, _ = bfs_planner(prob_no_key)
+    assert plan_no_key is None, "Task 6(c) should fail without PickKey"
     print(f"Result with PickKey removed: {plan_no_key if plan_no_key is not None else 'No plan found'}")
 
     # Task 6(d): Validate [Move(A, B), Unlock, Move(B, C)]
     print("\n[Task 6(d): Step-by-Step Validation of Candidate Plan]")
     candidate_seq = ["Move(A, B)", "Unlock", "Move(B, C)"]
     is_ok, fail_act, missing, _ = validate_plan(init_ld, goal_ld, actions_map_ld, candidate_seq)
+    assert (not is_ok) and fail_act == "Unlock" and missing == {"HasKey"}
     print(f"Tested Candidate: {candidate_seq}")
     print(f"Plan Valid: {is_ok}")
     print(f"First Invalid Action: {fail_act}")
@@ -261,10 +271,17 @@ def run_all_tests() -> None:
     print("\n[Task 7: Compare LLM Plans Across Two Domains]")
     llm_initial = ["Move(A, B)", "Unlock", "Move(B, C)"]
     ok1, f1, m1, _ = validate_plan(init_ld, goal_ld, actions_map_ld, llm_initial)
+    assert not ok1
     print(f"LLM Initial Proposal: {llm_initial} -> Valid: {ok1}, Error: {f1} requires {sorted(m1)}")
+
+    llm_detour = ["PickKey", "Move(A, B)", "Unlock", "Move(B, A)", "Move(A, B)", "Move(B, C)"]
+    ok_detour, _, _, _ = validate_plan(init_ld, goal_ld, actions_map_ld, llm_detour)
+    assert ok_detour and len(llm_detour) > len(plan_ld)
+    print(f"LLM Suboptimal Detour: {llm_detour} -> Valid: {ok_detour}, Optimal Length: {len(llm_detour) == len(plan_ld)}")
 
     llm_revised = ["PickKey", "Move(A, B)", "Unlock", "Move(B, C)"]
     ok2, _, _, _ = validate_plan(init_ld, goal_ld, actions_map_ld, llm_revised)
+    assert ok2 and len(llm_revised) == len(plan_ld)
     print(f"LLM Revised Proposal: {llm_revised} -> Valid: {ok2}, Optimal Length: {len(llm_revised) == len(plan_ld)}")
 
 
