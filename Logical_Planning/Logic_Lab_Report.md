@@ -48,12 +48,17 @@ See [`logic_planner.py`](file:///Users/vanshsharma/Documents/AI%20Labs/Logical_P
 - **Test A (Solvable Problem):**
   - **Initial State:** `{'At(Robot, A)', 'At(Package, A)'}`
   - **Goal:** `{'At(Package, C)'}`
-  - **Outcome:** Found `['PickUp(Package, A)', 'Move(A, B)', 'Move(B, C)', 'Drop(Package, C)']` (valid delivery).
+  - **Outcome:** Found `['PickUp(Package, A)', 'Move(A, B)', 'Move(B, C)', 'Drop(Package, C)']`, verified step-by-step via `verify_plan`:
+    - `S0`: `['At(Package, A)', 'At(Robot, A)']`
+    - `S1`: `['At(Robot, A)', 'Holding(Package)']`
+    - `S2`: `['At(Robot, B)', 'Holding(Package)']`
+    - `S3`: `['At(Robot, C)', 'Holding(Package)']`
+    - `S4`: `['At(Package, C)', 'At(Robot, C)']`
 - **Test B (Impossible Problem — `PickUp` removed):**
   - **Outcome:** `No plan found` (BFS exhausts reachable states without fabricating actions).
 - **Test C (Irrelevant Actions / Robot-Only Goal):**
   - **Goal:** `{'At(Robot, C)'}`
-  - **Outcome:** Found `['Move(A, B)', 'Move(B, C)']`, leaving the package at $A$ since the goal does not require moving the package.
+  - **Outcome:** Found `['Move(A, B)', 'Move(B, C)']`, leaving `At(Package, A)` in the final state since the goal does not require moving the package.
 
 ---
 
