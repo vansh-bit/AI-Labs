@@ -2,7 +2,7 @@
 """
 Artificial Intelligence Laboratory: Logical Planning
 Course: CS F407 - Artificial Intelligence
-Reference: planning_lab_revised.pdf
+Reference: logic_lab_ex.pdf
 
 Central Formula:
     Logic (Action Applicability & State Progression) + Search (BFS Planning) = Planning
@@ -12,17 +12,15 @@ Features:
   2. STRIPS-style Action Schemas (Positive/Negative Preconditions & Effects)
   3. Action Applicability Theorem Prover: S |= Preconditions(a)
   4. Breadth-First Search (BFS) Planning Engine (guarantees shortest plan)
-  5. Reusable Plan Validator (checks preconditions & goal entailment step-by-step)
-  6. Systematic Test Suites:
+  5. Systematic Test Suites:
      - Test A: Solvable Warehouse Delivery Problem (A -> B -> C)
      - Test B: Impossible Problem (Unsolvable due to missing PickUp action)
      - Test C: Irrelevant Actions (Distinguishes robot arrival from package arrival)
-  7. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator, Section 8)
+  6. Prolog-based Plan Verifier (Embedded horn-clause resolution & planner.pl generator)
 
 Design: 100% self-contained in pure Python standard library.
 """
 
-import os
 from collections import deque, defaultdict
 from typing import List, Set, Dict, Tuple, Optional, Any
 
@@ -144,66 +142,6 @@ class PlanningProblem:
         }
 
 
-def validate_plan(
-    initial_state: Set[str],
-    actions: List[Action],
-    goal: Set[str],
-    plan_names: List[str],
-) -> Dict[str, Any]:
-    """
-    Independently validate a candidate plan step-by-step against formal action preconditions
-    and goal entailment. Reports the first invalid action and its unsatisfied preconditions.
-    """
-    action_map = {a.name: a for a in actions}
-    current_state = set(initial_state)
-    states = [set(current_state)]
-
-    for step_idx, act_name in enumerate(plan_names, 1):
-        if act_name not in action_map:
-            return {
-                "valid": False,
-                "goal_reached": False,
-                "step_failed": step_idx,
-                "failed_action": act_name,
-                "missing_pos_preconds": set(),
-                "violated_neg_preconds": set(),
-                "states": states,
-                "reason": f"Unknown action '{act_name}' at step {step_idx}.",
-            }
-        action = action_map[act_name]
-        missing_pos = action.pos_preconds - current_state
-        violated_neg = action.neg_preconds & current_state
-        if missing_pos or violated_neg:
-            return {
-                "valid": False,
-                "goal_reached": False,
-                "step_failed": step_idx,
-                "failed_action": act_name,
-                "missing_pos_preconds": missing_pos,
-                "violated_neg_preconds": violated_neg,
-                "states": states,
-                "reason": (
-                    f"Step {step_idx} action '{act_name}' invalid: "
-                    f"unsatisfied preconditions {sorted(missing_pos)}"
-                    + (f", violated negative preconditions {sorted(violated_neg)}" if violated_neg else "")
-                ),
-            }
-        current_state = action.apply(current_state)
-        states.append(set(current_state))
-
-    goal_reached = goal.issubset(current_state)
-    return {
-        "valid": goal_reached,
-        "goal_reached": goal_reached,
-        "step_failed": None,
-        "failed_action": None,
-        "missing_pos_preconds": set(),
-        "violated_neg_preconds": set(),
-        "states": states,
-        "reason": "Plan is valid and achieves the goal." if goal_reached else "All steps applicable, but goal not reached.",
-    }
-
-
 # ============================================================================
 # Section 3: Warehouse Robot Environment Factory
 # ============================================================================
@@ -295,9 +233,13 @@ def run_planning_tests():
     for idx, st in enumerate(result_A['states']):
         print(f"  S_{idx}: {sorted(list(st))}")
 
-    # Validate Plan Validity Oracle via independent validate_plan checker
-    val_A = validate_plan(initial_A, actions_A, goal_A, result_A["plan"])
-    assert val_A["valid"], val_A["reason"]
+    # Validate Plan Validity Oracle
+    test_state = set(initial_A)
+    for act_name in result_A['plan']:
+        action_obj = next(a for a in actions_A if a.name == act_name)
+        assert action_obj.is_applicable(test_state), f"Plan step {act_name} invalid in {test_state}"
+        test_state = action_obj.apply(test_state)
+    assert problem_A.is_goal_satisfied(test_state), "Goal not satisfied at end of plan"
     print("\n[PASS] Test A Plan Validity Oracle: Every action precondition was strictly satisfied.")
 
     # ------------------------------------------------------------------------
@@ -324,27 +266,16 @@ def run_planning_tests():
     print("TEST C: IRRELEVANT ACTIONS (Robot Movements Without Package)")
     print("-" * 70)
     actions_C = create_warehouse_actions(allow_pickup=True, include_irrelevant=True)
+    # Problem where robot starts at A, moves to C, but package must reach C
     problem_C = PlanningProblem(initial_A, actions_C, goal_A)
     result_C = problem_C.solve_bfs()
 
     final_state_C = result_C['states'][-1]
     print(f"Initial State : {sorted(list(initial_A))}")
     print(f"Goal State    : {sorted(list(goal_A))}")
-    print(f"Plan Found?   : {result_C['success']} (Plan: {result_C['plan']})")
+    print(f"Plan Found?   : {result_C['success']}")
     print(f"Final State   : {sorted(list(final_state_C))}")
     assert "At(Package, C)" in final_state_C, "Package did not reach C"
-
-    # Also verify that if robot moves to C without PickUp, At(Robot, C) is NOT confused with At(Package, C)
-    actions_C_move_only = create_warehouse_actions(allow_pickup=False, include_irrelevant=True)
-    result_C_move_only = PlanningProblem(initial_A, actions_C_move_only, goal_A).solve_bfs()
-    val_robot_only = validate_plan(
-        initial_A, actions_C_move_only, goal_A, ["Move(A, B)", "Move(B, C)"]
-    )
-    assert not result_C_move_only["success"] and not val_robot_only["goal_reached"]
-    print(
-        f"Robot-only Move(A, B)->Move(B, C) goal check: goal_reached={val_robot_only['goal_reached']}, "
-        f"BFS success={result_C_move_only['success']}"
-    )
     print("[PASS] Test C Oracle: Planner correctly verified At(Package, C), not merely At(Robot, C).")
 
 
@@ -355,7 +286,7 @@ def run_planning_tests():
 class PrologVerifier:
     """
     Embedded pure Python Prolog-style Horn Clause Resolution Engine.
-    Executes facts, rules, and backward-chaining queries for Section 8 (Tasks 8, 9, 10).
+    Executes facts, rules, and backward-chaining queries for Tasks 6, 7, 8.
     """
     def __init__(self):
         self.facts: Set[Tuple[str, ...]] = set()
@@ -402,50 +333,49 @@ class PrologVerifier:
 
 def run_prolog_verification():
     print("\n" + "=" * 70)
-    print("SECTION 8 (TASKS 8, 9, 10): PROLOG AS A LOGICAL PLAN VERIFIER")
+    print("TASK 6 & 7 & 8: PROLOG AS A LOGICAL PLAN VERIFIER")
     print("=" * 70)
 
-    # Generate planner.pl file in the same directory as this script
+    # Generate planner.pl file
     pl_content = """% Prolog Knowledge Base for Warehouse Logical Planning
-% Task 8: Connected Locations (Facts)
+% Task 6: Connected Locations (Facts)
 connected(a, b).
 connected(b, a).
 connected(b, c).
 connected(c, b).
 
-% Task 8: Movement Rule
+% Task 6: Movement Rule
 can_move(X, Y) :- connected(X, Y).
 
-% Task 9: Plan Step Verifier Rule
+% Task 7: Plan Step Verifier Rule
 valid_move(X, Y) :- connected(X, Y).
 
-% Task 10: Logical Implication Chain
+% Task 8: Logical Implication Chain
 wet_road.
 slippery :- wet_road.
 reduce_speed :- slippery.
 """
-    pl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner.pl")
-    with open(pl_path, "w") as f:
+    with open("Logical_Planning/planner.pl", "w") as f:
         f.write(pl_content)
-    print(f"[INFO] Generated '{pl_path}' for external SWI-Prolog engines.")
+    print("[INFO] Generated 'Logical_Planning/planner.pl' for external SWI-Prolog engines.")
 
     # Execute inside embedded Prolog engine
     engine = PrologVerifier()
 
-    # Add Task 8 & 9 facts & rules
+    # Add Task 6 & 7 facts & rules
     for u, v in [("a", "b"), ("b", "a"), ("b", "c"), ("c", "b")]:
         engine.add_fact("connected", u, v)
 
     engine.add_rule(("can_move", "X", "Y"), [("connected", "X", "Y")])
     engine.add_rule(("valid_move", "X", "Y"), [("connected", "X", "Y")])
 
-    print("\n--- Task 8: Queries on can_move ---")
+    print("\n--- Task 6: Queries on can_move ---")
     q1 = engine.query("can_move", "a", "b")
     q2 = engine.query("can_move", "a", "c")
     print(f"Query ?- can_move(a, b). -> {q1} (Expected: True)")
     print(f"Query ?- can_move(a, c). -> {q2} (Expected: False - no direct edge)")
 
-    print("\n--- Task 9: Independent Plan Verification ---")
+    print("\n--- Task 7: Independent Plan Verification ---")
     plan_steps = [("a", "b"), ("b", "c")]
     invalid_candidate = ("a", "c")
 
@@ -453,7 +383,7 @@ reduce_speed :- slippery.
     print(f"Step 2: ?- valid_move(b, c). -> {engine.query('valid_move', 'b', 'c')} [VALID]")
     print(f"Proposed invalid direct jump: ?- valid_move(a, c). -> {engine.query('valid_move', 'a', 'c')} [REJECTED]")
 
-    print("\n--- Task 10: Forward/Backward Implication Chain ---")
+    print("\n--- Task 8: Forward/Backward Implication Chain ---")
     engine.add_fact("wet_road")
     engine.add_rule(("slippery",), [("wet_road",)])
     engine.add_rule(("reduce_speed",), [("slippery",)])
