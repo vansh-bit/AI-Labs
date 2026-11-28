@@ -52,6 +52,20 @@ def run_planner(initial_state, goal_state, actions):
     return None, None
 
 
+def verify_plan(initial_state, goal_state, actions, plan_steps):
+    """Replay a plan step-by-step to verify applicability and goal satisfaction."""
+    op_map = {op.name: op for op in actions}
+    state = frozenset(initial_state)
+    trace = [state]
+    for step_name in plan_steps:
+        op = op_map.get(step_name)
+        if op is None or not op.is_applicable(state):
+            return False, trace
+        state = op.apply(state)
+        trace.append(state)
+    return set(goal_state).issubset(state), trace
+
+
 def create_actions(include_pickup=True):
     """Build Move, PickUp, and Drop operators for the A <-> B <-> C warehouse."""
     operators = []
@@ -101,22 +115,24 @@ if __name__ == "__main__":
     print("--- Test A: Solvable Warehouse Problem ---")
     all_ops = create_actions(include_pickup=True)
     plan_sol, end_state = run_planner(start_facts, target_facts, all_ops)
-    if plan_sol:
-        print("Plan found:", plan_sol)
-        print("Final State:", sorted(end_state))
-    else:
-        print("No plan found")
+    assert plan_sol is not None, "Expected a valid plan for Test A"
+    is_valid, trace = verify_plan(start_facts, target_facts, all_ops, plan_sol)
+    assert is_valid, "Returned plan failed step-by-step verification"
+    print("Plan found:", plan_sol)
+    for step_idx, st in enumerate(trace):
+        print(f"  S{step_idx}: {sorted(st)}")
+    print("Final State:", sorted(end_state))
 
     print("\n--- Test B: Impossible Problem (PickUp Removed) ---")
     no_pickup_ops = create_actions(include_pickup=False)
     plan_fail, _ = run_planner(start_facts, target_facts, no_pickup_ops)
-    if plan_fail:
-        print("Plan found:", plan_fail)
-    else:
-        print("No plan found")
+    assert plan_fail is None, "Expected no plan when PickUp is removed"
+    print("No plan found")
 
     print("\n--- Test C: Irrelevant Actions / Robot-Only Goal ---")
     robot_only_goal = ["At(Robot, C)"]
-    plan_robot, _ = run_planner(start_facts, robot_only_goal, all_ops)
+    plan_robot, end_robot = run_planner(start_facts, robot_only_goal, all_ops)
+    assert plan_robot == ["Move(A, B)", "Move(B, C)"]
+    assert "At(Package, A)" in end_robot and "At(Package, C)" not in end_robot
     print("Goal = Robot at C -> Plan:", plan_robot)
     print("Package remains at A because the goal only requires At(Robot, C).")
